@@ -1,0 +1,4 @@
+4
+2
+Cali 0 0
+Palmira 4 4
