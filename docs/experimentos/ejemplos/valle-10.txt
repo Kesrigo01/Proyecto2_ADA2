@@ -1,0 +1,6 @@
+10
+4
+La Unión 1 9
+Cali 3 9
+Tuluá 2 7
+San Pedro 1 4
