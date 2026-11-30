@@ -1,0 +1,5 @@
+N = 12;
+M = 5;
+nombre = ["Palmira", "Cali", "Buga", "Tulua", "RioFrio"];
+cx = [2, 10, 11, 0, 1];
+cy = [3, 2, 0, 3, 2];
