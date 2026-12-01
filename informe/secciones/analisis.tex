@@ -1,4 +1,102 @@
 \section{Análisis de las pruebas}\label{sec:analisis}
-% TODO (issues #9 y #11, Pablo): variación de la solución y el tiempo según
-% N, M y la distribución de las ciudades; equidad y casos límite, con tablas o
-% gráficas. Fuentes: docs/resultados_pruebas*.md.
+
+\subsection{Corrección y límite de 32 bits}
+El modelo dio la ubicación exacta en todas las instancias en que el objetivo~\eqref{eq:objetivo} incluye $S$: 22 de los casos fijos y 75 de las instancias aleatorias. En los casos 22 y 25 el objetivo ya omite $S$, y aun así la ubicación coincidió. Omitir el nivel de posición no tiene costo: con $S$ en el objetivo, la búsqueda prueba primero los valores pequeños de $x$ y luego de $y$, así que el primer punto óptimo que encuentra es justamente el de menor $(x,y)$, que es el desempate del criterio.
+
+Omitir $S$ sí tiene costo. Ocurre aproximadamente cuando $N^3M$ supera $2{,}7\times10^{8}$. La tabla~\ref{tab:exactitud} muestra que, en esos tamaños, $\Dmax$ y $\Dif$ fueron óptimos en las 75 instancias, pero la ubicación coincidió con la referencia solo en 58 (77\,\%). En las demás, la suma superó el mínimo en hasta 11,5\,\%. En la serie en $N$ ocurre desde $N=500$: el modelo elige $(57,175)$ en lugar de $(107,225)$, con una suma de 1675~km frente a 1575~km.
+
+Esta degradación respeta la jerarquía del criterio. Las dos garantías de equidad, que ninguna ciudad quede más lejos de lo necesario y que la brecha sea mínima, se mantienen siempre. Lo que se pierde es la eficiencia global, que en el criterio~\eqref{eq:criterio} es secundaria. Además, la salida del modelo informa qué niveles se usaron.
+
+La primera versión del objetivo, sin truncar, mostró por qué hace falta verificar contra una referencia independiente. Gecode no compilaba el código desde $N\approx35$ con $M=5$, y Chuffed devolvía respuestas incorrectas sin aviso: «insatisfacible» con $N=100$ y una ubicación con $\Dmax=818$ cuando el óptimo es 514 con $N=1000$. Comparar solo contra otro solucionador no habría bastado para detectarlo.
+
+\begin{table}[t]
+\caption{Exactitud del objetivo truncado a 32 bits con Gecode. 25 instancias aleatorias por tamaño.}\label{tab:exactitud}
+\centering
+\small
+\begin{tabular}{rrlccr}
+\toprule
+$N$ & $M$ & Niveles & $\Dmax,\Dif$ ópt. & Ubic. exacta & Exceso máx. de $S$\\
+\midrule
+40 & 3 & $\Dmax,\Dif,S$ & 25/25 & 25/25 & 0\,\%\\
+60 & 10 & $\Dmax,\Dif,S$ & 25/25 & 25/25 & 0\,\%\\
+100 & 30 & $\Dmax,\Dif,S$ & 25/25 & 25/25 & 0\,\%\\
+500 & 5 & $\Dmax,\Dif$ & 25/25 & 18/25 & 11,5\,\%\\
+300 & 20 & $\Dmax,\Dif$ & 25/25 & 19/25 & 10,9\,\%\\
+200 & 50 & $\Dmax,\Dif$ & 25/25 & 21/25 & 3,6\,\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Efecto del tamaño de la cuadrícula}
+Con las mismas posiciones relativas, $\Dmax$, $\Dif$ y $S$ crecen linealmente con $N$ ($\Dmax\approx0{,}74N$ y $\Dif/\Dmax\approx0{,}27$), y la ubicación se desplaza en proporción. El problema es invariante a la escala salvo por el redondeo, como se espera de una distancia homogénea.
+
+La fig.~\ref{fig:tiempoN} muestra que el tiempo de los solucionadores casi no depende de $N$. Gecode pasa de 0,3~ms a 11~ms cuando la cuadrícula crece de 121 a cuatro millones de casillas. La enumeración, en cambio, crece como $N^2$: se multiplica por cerca de cuatro cada vez que $N$ se duplica. El solucionador no recorre la cuadrícula, sino que acota $x$ e $y$ propagando las restricciones de valor absoluto y de máximo. Chuffed es el que más crece (1,9~s con $N=2000$), probablemente porque representa con literales los dominios de tamaño $O(N)$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{loglogaxis}[
+  width=\columnwidth, height=5.2cm,
+  xlabel={$N$}, ylabel={Tiempo (s)},
+  legend columns=4, legend style={font=\scriptsize, draw=none, fill=none, at={(0.5,1.02)}, anchor=south},
+  tick label style={font=\scriptsize}, label style={font=\small},
+  grid=major, grid style={gray!25}]
+\addplot[mark=*, blue] coordinates {(10,0.0003) (25,0.0004) (50,0.0005) (100,0.0006) (250,0.0012) (500,0.0021) (1000,0.0048) (2000,0.0109)};
+\addplot[mark=square*, red] coordinates {(10,0.001) (25,0.001) (50,0.004) (100,0.010) (250,0.047) (500,0.109) (1000,0.378) (2000,1.882)};
+\addplot[mark=triangle*, teal] coordinates {(10,0.0112) (25,0.0130) (50,0.0199) (100,0.0345) (250,0.0416) (500,0.0896) (1000,0.1028) (2000,0.2796)};
+\addplot[mark=o, dashed, black] coordinates {(10,0.0001) (25,0.0011) (50,0.0032) (100,0.0108) (250,0.0761) (500,0.2888) (1000,1.2765) (2000,4.9108)};
+\legend{Gecode, Chuffed, CP-SAT, Enumeración}
+\end{loglogaxis}
+\end{tikzpicture}
+\caption{Tiempo de resolución según $N$, con $M=5$.}\label{fig:tiempoN}
+\end{figure}
+
+\subsection{Efecto del número de ciudades}
+El modelo tiene una variable de distancia, una restricción de exclusión y un término en cada agregado por ciudad, así que su tamaño crece linealmente con $M$. La fig.~\ref{fig:tiempoM} muestra que $M$ influye mucho más que $N$ en los solucionadores con aprendizaje: entre $M=5$ y $M=200$, Chuffed pasa de 0,016 a 5,7~s y CP-SAT de 0,041 a 4,3~s, mientras Gecode no supera 0,06~s. La caída de Chuffed en $M=500$ coincide con el punto en que el objetivo pierde $S$ y el problema se vuelve más sencillo.
+
+La solución también cambia. Con más ciudades repartidas, $\Dmax$ crece de 54 a 98~km y la ubicación converge al centro del cuadrado. La brecha se acerca a $\Dmax$: $\Dif/\Dmax$ pasa de 0,43 con $M=5$ a 0,99 con $M=1000$. En una cuadrícula densa siempre hay una ciudad a 1~km del concierto, así que $\Dif=\Dmax-1$ y el segundo nivel del criterio deja de discriminar. En ese régimen, el criterio se comporta como minimax seguido de suma.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{loglogaxis}[
+  width=\columnwidth, height=5.2cm,
+  xlabel={$M$}, ylabel={Tiempo (s)},
+  legend columns=4, legend style={font=\scriptsize, draw=none, fill=none, at={(0.5,1.02)}, anchor=south},
+  tick label style={font=\scriptsize}, label style={font=\small},
+  grid=major, grid style={gray!25}]
+\addplot[mark=*, blue] coordinates {(5,0.0011) (10,0.0013) (20,0.0032) (50,0.0072) (100,0.0131) (200,0.0239) (500,0.0483) (1000,0.0568)};
+\addplot[mark=square*, red] coordinates {(5,0.016) (10,0.028) (20,0.134) (50,0.685) (100,1.992) (200,5.735) (500,2.031) (1000,3.765)};
+\addplot[mark=triangle*, teal] coordinates {(5,0.0413) (10,0.0639) (20,0.1539) (50,0.8337) (100,1.5515) (200,4.2841) (500,7.9622) (1000,9.8312)};
+\addplot[mark=o, dashed, black] coordinates {(5,0.0110) (10,0.0163) (20,0.0282) (50,0.0662) (100,0.1171) (200,0.2809) (500,0.6004) (1000,1.0364)};
+\legend{Gecode, Chuffed, CP-SAT, Enumeración}
+\end{loglogaxis}
+\end{tikzpicture}
+\caption{Tiempo de resolución según $M$, con $N=100$. Desde $M=500$ el objetivo omite $S$.}\label{fig:tiempoM}
+\end{figure}
+
+\subsection{Efecto de la distribución de las ciudades}
+La tabla~\ref{tab:naturaleza} compara seis distribuciones del mismo tamaño. En todas, la ubicación fue la de la referencia. La razón $\Dif/\Dmax$ mide cuánta igualdad logra el criterio, y depende de la geometría más que del tamaño. Con dos grupos opuestos, el concierto queda cerca de la antidiagonal, casi a la misma distancia de ambos grupos, y la brecha es solo el 16\,\% del máximo. Con las ciudades sobre el perímetro, nadie queda cerca del centro y la brecha es la mitad del máximo. Cuando hay ciudades en el interior (dispersas, colineales, en malla o agrupadas), alguna queda a pocos kilómetros del óptimo minimax y $\Dif\approx\Dmax$. El criterio siempre protege a la ciudad más lejana, pero solo consigue brechas pequeñas cuando ninguna ciudad está cerca del centro minimax. La igualdad exacta, $\Dif=0$, aparece solo en configuraciones simétricas, como los casos 08, 09, 11 y 13.
+
+La distribución también afecta el tiempo. Con las ciudades agrupadas, CP-SAT termina en 0,09~s, frente a 0,5--1,2~s en las demás, porque la región donde puede estar el óptimo es pequeña.
+
+\begin{table}[t]
+\caption{Efecto de la distribución, con $N=100$ y $M=49$. Tiempo de CP-SAT.}\label{tab:naturaleza}
+\centering
+\small
+\begin{tabular}{lcrrrr}
+\toprule
+Distribución & Ubicación & $\Dmax$ & $\Dif$ & $\Dif/\Dmax$ & $t$ (s)\\
+\midrule
+Dispersas & $(48,56)$ & 87 & 83 & 0,95 & 0,88\\
+Agrupadas en un rincón & $(9,8)$ & 15 & 14 & 0,93 & 0,09\\
+Dos grupos opuestos & $(12,90)$ & 90 & 14 & 0,16 & 0,50\\
+Colineales & $(49,50)$ & 51 & 50 & 0,98 & 1,03\\
+Sobre el perímetro & $(49,49)$ & 98 & 49 & 0,50 & 1,24\\
+Malla regular & $(49,50)$ & 101 & 100 & 0,99 & 0,64\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Equidad en los casos límite}
+Los casos fijos muestran cómo actúa cada nivel del criterio. En el caso~01, $(5,1)$ y $(6,2)$ empatan en $\Dmax=7$, y la brecha elige $(5,1)$ aunque su suma sea 2~km mayor. Es lo que distingue este criterio del lexicográfico minimax y suma. En los casos 10, 11 y 14 empatan varios puntos en $(\Dmax,\Dif,S)$, y el orden de $(x,y)$ hace el resultado reproducible. En los casos 06 y 07, la mediana es una ciudad, y la exclusión desplaza el óptimo a un vecino. Con la cuadrícula llena (caso~18), los tres solucionadores responden que el problema es insatisfacible en milisegundos. Con una sola casilla libre (caso~19), la solución es forzada.

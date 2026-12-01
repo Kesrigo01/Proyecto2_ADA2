@@ -1,3 +1,60 @@
 \section{Pruebas}\label{sec:pruebas}
-% TODO (issue #11, Pablo): descripción de las pruebas con datos específicos
-% (entradas y resultados). Fuentes: tests/casos/README.md y docs/resultados_pruebas.md.
+
+\subsection{Metodología}
+Cada prueba sigue el mismo camino que un usuario de la aplicación: el texto de entrada pasa por el parser, el generador produce el código MiniZinc y ese código se ejecuta sin cambios con MiniZinc~2.11.0. Se usaron tres solucionadores del paquete oficial: Gecode~6.6.0, que es el predeterminado del IDE, Chuffed~0.14.0 y OR-Tools CP-SAT~9.15. Cada resultado se compara con una referencia independiente del modelo, que enumera todas las casillas libres de la cuadrícula en Python y conserva la de menor tupla~\eqref{eq:criterio}. Los tiempos que se reportan son el tiempo de resolución medido por MiniZinc (\texttt{solveTime}), como mediana de tres ejecuciones en un Intel Core i5-11400H. La compilación a FlatZinc agrega entre 0,1 y 0,2~s a cada ejecución y no se incluye.
+
+\subsection{Casos de prueba}
+El conjunto fijo tiene 24 entradas válidas, diseñadas para que cada una ejercite un aspecto distinto del problema (tabla~\ref{tab:casosprueba}). Incluye los dos ejemplos del enunciado, ciudades dispersas, agrupadas, colineales, simétricas y en esquinas, casos con una sola ciudad, una cuadrícula completamente ocupada (infactible) y una con una única casilla libre. Los casos 20 a 25 forman dos series para medir el efecto del tamaño: $N\in\{10,100,1000\}$ con $M=5$, y $M\in\{5,20,100,500\}$ con $N=100$.
+
+Los tres solucionadores obtuvieron la ubicación de la referencia en los 24 casos, y Gecode resolvió cada uno en menos de 0,05~s. Además, se comprobaron a mano los casos 06, 09, 11, 12 y 19. Por ejemplo, en el caso~09 las ciudades están en $(0,2)$, $(4,2)$, $(2,0)$ y $(2,4)$. En $(2,2)$ las cuatro distancias valen 2, y ningún punto tiene $\Dmax<2$ porque dos ciudades opuestas distan 4~km entre sí.
+
+\begin{table*}[t]
+\caption{Casos de prueba fijos y resultado obtenido con los tres solucionadores. $(\Dmax,\Dif,S)$ en km.}\label{tab:casosprueba}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{rlrrlrrr@{\hskip 1.5em}rlrrlrrr}
+\toprule
+\# & Naturaleza & $N$ & $M$ & Ubicación & $\Dmax$ & $\Dif$ & $S$ &
+\# & Naturaleza & $N$ & $M$ & Ubicación & $\Dmax$ & $\Dif$ & $S$\\
+\midrule
+01 & Enunciado & 12 & 5 & $(5,1)$ & 7 & 2 & 30 &
+12 & Dos adyacentes & 4 & 2 & $(0,1)$ & 2 & 1 & 3\\
+02 & Enunciado & 10 & 4 & $(1,7)$ & 4 & 3 & 10 &
+13 & Colineales, mediana libre & 6 & 2 & $(3,3)$ & 2 & 0 & 4\\
+03 & Dispersas & 15 & 6 & $(7,9)$ & 12 & 9 & 56 &
+14 & Una ciudad interior & 4 & 1 & $(1,2)$ & 1 & 0 & 1\\
+04 & Agrupadas en un rincón & 6 & 3 & $(1,1)$ & 2 & 1 & 4 &
+15 & Una ciudad en esquina & 4 & 1 & $(0,1)$ & 1 & 0 & 1\\
+05 & Dos grupos lejanos & 20 & 6 & $(2,17)$ & 18 & 2 & 102 &
+16 & Una ciudad, $N=1$ & 1 & 1 & $(0,1)$ & 1 & 0 & 1\\
+06 & Colineales, mediana ocupada & 6 & 3 & $(2,3)$ & 3 & 2 & 5 &
+18 & Cuadrícula llena & 1 & 4 & \multicolumn{4}{l}{infactible}\\
+07 & Colineales en el borde & 6 & 3 & $(1,3)$ & 2 & 1 & 5 &
+19 & Cuadrícula casi llena & 1 & 3 & $(1,1)$ & 2 & 1 & 4\\
+08 & Colineales en diagonal & 6 & 3 & $(1,5)$ & 4 & 0 & 12 &
+20 & Escala, dispersas & 10 & 5 & $(4,3)$ & 6 & 4 & 22\\
+09 & Simétricas en cruz & 4 & 4 & $(2,2)$ & 2 & 0 & 8 &
+21 & Escala, dispersas & 100 & 5 & $(37,31)$ & 52 & 31 & 193\\
+10 & Cuatro esquinas & 5 & 4 & $(2,2)$ & 6 & 2 & 20 &
+22 & Escala, dispersas & 1000 & 5 & $(377,312)$ & 514 & 301 & 1917\\
+11 & Esquinas opuestas & 4 & 2 & $(0,4)$ & 4 & 0 & 8 &
+23 & Escala, dispersas & 100 & 20 & $(53,32)$ & 73 & 68 & 956\\
+ & & & & & & & &
+24 & Escala, dispersas & 100 & 100 & $(53,53)$ & 94 & 84 & 5316\\
+ & & & & & & & &
+25 & Escala, dispersas & 100 & 500 & $(50,50)$ & 94 & 91 & 25993\\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\subsection{Experimentos adicionales}
+Los casos fijos tienen pocos puntos por factor, así que se generaron cuatro familias de instancias con semilla fija para aislar un factor a la vez.
+\begin{enumerate}
+\item \textbf{Serie en $N$.} Cinco ciudades en las mismas posiciones relativas y $N$ de 10 a 2000, es decir, de 121 a cerca de cuatro millones de casillas.
+\item \textbf{Serie en $M$.} $N=100$ y $M$ de 5 a 1000. Cada instancia conserva las ciudades de la anterior y agrega nuevas.
+\item \textbf{Naturaleza.} $N=100$ y $M=49$ con seis distribuciones: dispersas, agrupadas en un rincón, dos grupos opuestos, colineales, sobre el perímetro y en malla regular.
+\item \textbf{Exactitud.} 150 instancias aleatorias en seis tamaños, entre $N=40$ y $N=500$, elegidos para que el objetivo pierda niveles por el límite de 32 bits (sección~\ref{sec:implementacion}).
+\end{enumerate}
+Los tres solucionadores devolvieron la misma ubicación en todas las instancias de las tres primeras familias. Los resultados se analizan en la sección~\ref{sec:analisis}, y los datos y los programas para reproducirlos están en el repositorio, en \texttt{docs/analisis}.
