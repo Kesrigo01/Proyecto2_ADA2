@@ -1,3 +1,17 @@
 \section{Conclusiones}\label{sec:conclusiones}
-% TODO (issue #12, Kevin): limitaciones del modelo, efecto de la definición de
-% equidad y aprendizajes del modelado. Se redactan al terminar el análisis.
+
+\textbf{Sobre la definición de equidad.} El criterio~\eqref{eq:criterio} cumple lo que promete: en las 24 pruebas fijas y en todas las series, ninguna ciudad quedó más lejos de lo necesario y la brecha fue la mínima entre los puntos con ese radio. Pero el análisis muestra que la brecha $\Dif$ depende de la geometría de la entrada más que del modelo. Con dos grupos opuestos se logró $\Dif/\Dmax=0{,}16$, y con las ciudades en malla o colineales fue de 0,98 o más. Cuando $M$ crece, siempre hay una ciudad a 1~km del concierto y el segundo nivel deja de discriminar, de modo que el criterio se reduce a minimax seguido de suma. La igualdad exacta solo aparece en configuraciones simétricas. «No favorecer» no se puede garantizar con un número pequeño: el modelo solo puede elegir el mejor punto disponible, y lo que se informa es qué tan lejos queda cada ciudad.
+
+La decisión de poner $\Dif$ antes que $S$ tiene un precio medible. En el caso~01 el criterio elige $(5,1)$ y paga 2~km más de recorrido total que $(6,2)$, a cambio de 1~km menos de brecha. Ambas opciones son defendibles. La ventaja de la elegida es que se puede explicar sin parámetros externos y que siempre tiene solución cuando queda un punto libre. El desempate por $(x,y)$ hace el resultado reproducible, pero no es neutral: entre óptimos equivalentes favorece siempre la esquina inferior izquierda.
+
+\textbf{Sobre las limitaciones del modelo.}
+\begin{itemize}
+\item \emph{Representación entera de 32 bits.} Cuando $N^3M$ supera aproximadamente $2{,}7\times10^8$, el objetivo omite la suma. $\Dmax$ y $\Dif$ siguen siendo óptimos, pero en las pruebas aleatorias de ese régimen la ubicación coincidió con la referencia en 58 de 75 instancias, y la suma superó el mínimo hasta en 11,5\,\%. El modelo indica en su salida qué niveles incluyó, pero no los recupera.
+\item \emph{Todas las ciudades pesan igual.} El modelo no distingue una ciudad grande de una pequeña, ni considera que el desplazamiento real no sigue la cuadrícula.
+\item \emph{Tiempo con $M$.} Con $N=100$, los solucionadores con aprendizaje pasan de decenas de milisegundos con $M=5$ a varios segundos con $M\ge200$, mientras que el tamaño de la cuadrícula casi no los afecta.
+\item \emph{Verificación fuera de la aplicación.} La aplicación solo genera código, así que no comprueba que el resultado se ejecutó ni que es correcto.
+\end{itemize}
+
+\textbf{Sobre lo aprendido del modelado.} Plantear el modelo obliga a decidir qué significa el enunciado, no solo a transcribirlo. «Equitativo» admitió cuatro formalizaciones razonables con resultados distintos sobre la misma entrada, y comparar los casos concretos fue lo que permitió elegir. Además, un modelo que se ve correcto puede fallar de formas distintas según el solucionador. Con la primera versión del objetivo, Gecode no compilaba y Chuffed respondía sin aviso «insatisfacible» o una ubicación peor que el óptimo. Se detectó solo porque se comparó contra una enumeración independiente, y comparar solucionadores entre sí no habría bastado. Por último, el tiempo de un solucionador por restricciones no sigue el tamaño del espacio de búsqueda: con $N=2000$ hay cuatro millones de casillas y Gecode resuelve en 11~ms, porque propaga las restricciones y no recorre la cuadrícula.
+
+\textbf{Trabajo futuro.} El límite de 32 bits se puede evitar resolviendo en dos etapas: primero se minimiza $\Dmax$ y luego se fija ese valor y se minimizan $\Dif$ y $S$ por separado, de modo que ningún objetivo combine los cuatro rangos. También se podría ponderar cada ciudad, por ejemplo por su población, o aceptar una tolerancia explícita de brecha $B$, como en el tercer criterio de la sección~\ref{sec:criterios}.

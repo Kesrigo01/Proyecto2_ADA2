@@ -13,6 +13,7 @@ La primera versión del objetivo, sin truncar, mostró por qué hace falta verif
 \caption{Exactitud del objetivo truncado a 32 bits con Gecode. 25 instancias aleatorias por tamaño.}\label{tab:exactitud}
 \centering
 \small
+\resizebox{\columnwidth}{!}{%
 \begin{tabular}{rrlccr}
 \toprule
 $N$ & $M$ & Niveles & $\Dmax,\Dif$ ópt. & Ubic. exacta & Exceso máx. de $S$\\
@@ -24,7 +25,7 @@ $N$ & $M$ & Niveles & $\Dmax,\Dif$ ópt. & Ubic. exacta & Exceso máx. de $S$\\
 300 & 20 & $\Dmax,\Dif$ & 25/25 & 19/25 & 10,9\,\%\\
 200 & 50 & $\Dmax,\Dif$ & 25/25 & 21/25 & 3,6\,\%\\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \subsection{Efecto del tamaño de la cuadrícula}
@@ -84,6 +85,7 @@ La distribución también afecta el tiempo. Con las ciudades agrupadas, CP-SAT t
 \caption{Efecto de la distribución, con $N=100$ y $M=49$. Tiempo de CP-SAT.}\label{tab:naturaleza}
 \centering
 \small
+\resizebox{\columnwidth}{!}{%
 \begin{tabular}{lcrrrr}
 \toprule
 Distribución & Ubicación & $\Dmax$ & $\Dif$ & $\Dif/\Dmax$ & $t$ (s)\\
@@ -95,7 +97,7 @@ Colineales & $(49,50)$ & 51 & 50 & 0,98 & 1,03\\
 Sobre el perímetro & $(49,49)$ & 98 & 49 & 0,50 & 1,24\\
 Malla regular & $(49,50)$ & 101 & 100 & 0,99 & 0,64\\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \subsection{Equidad en los casos límite}
