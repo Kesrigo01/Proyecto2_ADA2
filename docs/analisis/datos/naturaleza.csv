@@ -1,0 +1,19 @@
+instancia,distribucion,N,M,solver,estado,x,y,D,Delta,S,niveles,t_compilacion,t_solver,t_total,opt_x,opt_y,opt_D,opt_Delta,opt_S,exacto,t_enumeracion
+dispersas,dispersas,100,49,Gecode,óptimo,48,56,87,83,2438,"D, desbalance, suma",0.1166,0.0068,0.1462,48,56,87,83,2438,True,0.061
+dispersas,dispersas,100,49,Chuffed,óptimo,48,56,87,83,2438,"D, desbalance, suma",0.1157,0.607,0.7765,48,56,87,83,2438,True,0.061
+dispersas,dispersas,100,49,CP-SAT,óptimo,48,56,87,83,2438,"D, desbalance, suma",0.1314,0.8791,1.0287,48,56,87,83,2438,True,0.061
+agrupadas en un rincón,agrupadas en un rincón,100,49,Gecode,óptimo,9,8,15,14,324,"D, desbalance, suma",0.1026,0.0012,0.1243,9,8,15,14,324,True,0.0489
+agrupadas en un rincón,agrupadas en un rincón,100,49,Chuffed,óptimo,9,8,15,14,324,"D, desbalance, suma",0.1254,0.035,0.1986,9,8,15,14,324,True,0.0489
+agrupadas en un rincón,agrupadas en un rincón,100,49,CP-SAT,óptimo,9,8,15,14,324,"D, desbalance, suma",0.0977,0.0908,0.1991,9,8,15,14,324,True,0.0489
+dos grupos opuestos,dos grupos opuestos,100,49,Gecode,óptimo,12,90,90,14,4057,"D, desbalance, suma",0.1241,0.0058,0.1645,12,90,90,14,4057,True,0.0678
+dos grupos opuestos,dos grupos opuestos,100,49,Chuffed,óptimo,12,90,90,14,4057,"D, desbalance, suma",0.1201,0.394,0.5593,12,90,90,14,4057,True,0.0678
+dos grupos opuestos,dos grupos opuestos,100,49,CP-SAT,óptimo,12,90,90,14,4057,"D, desbalance, suma",0.1393,0.4949,0.6186,12,90,90,14,4057,True,0.0678
+colineales,colineales,100,49,Gecode,óptimo,49,50,51,50,1251,"D, desbalance, suma",0.1207,0.0038,0.1509,49,50,51,50,1251,True,0.0688
+colineales,colineales,100,49,Chuffed,óptimo,49,50,51,50,1251,"D, desbalance, suma",0.1051,0.725,0.8562,49,50,51,50,1251,True,0.0688
+colineales,colineales,100,49,CP-SAT,óptimo,49,50,51,50,1251,"D, desbalance, suma",0.1468,1.0314,1.2321,49,50,51,50,1251,True,0.0688
+sobre el perímetro,sobre el perímetro,100,49,Gecode,óptimo,49,49,98,49,3674,"D, desbalance, suma",0.1294,0.0057,0.1632,49,49,98,49,3674,True,0.0486
+sobre el perímetro,sobre el perímetro,100,49,Chuffed,óptimo,49,49,98,49,3674,"D, desbalance, suma",0.1034,0.72,0.8752,49,49,98,49,3674,True,0.0486
+sobre el perímetro,sobre el perímetro,100,49,CP-SAT,óptimo,49,49,98,49,3674,"D, desbalance, suma",0.1277,1.2378,1.4037,49,49,98,49,3674,True,0.0486
+malla regular,malla regular,100,49,Gecode,óptimo,49,50,101,100,2807,"D, desbalance, suma",0.1004,0.003,0.1256,49,50,101,100,2807,True,0.0615
+malla regular,malla regular,100,49,Chuffed,óptimo,49,50,101,100,2807,"D, desbalance, suma",0.1055,0.542,0.6807,49,50,101,100,2807,True,0.0615
+malla regular,malla regular,100,49,CP-SAT,óptimo,49,50,101,100,2807,"D, desbalance, suma",0.0985,0.6368,0.7418,49,50,101,100,2807,True,0.0615
