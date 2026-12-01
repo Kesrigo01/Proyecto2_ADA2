@@ -1,0 +1,25 @@
+instancia,N,M,solver,estado,x,y,D,Delta,S,niveles,t_compilacion,t_solver,t_total,opt_x,opt_y,opt_D,opt_Delta,opt_S,exacto,t_enumeracion
+N=10,10,5,Gecode,óptimo,1,4,8,2,35,"D, desbalance, suma, posición",0.1224,0.0003,0.1474,1,4,8,2,35,True,0.0001
+N=10,10,5,Chuffed,óptimo,1,4,8,2,35,"D, desbalance, suma, posición",0.1218,0.001,0.1324,1,4,8,2,35,True,0.0001
+N=10,10,5,CP-SAT,óptimo,1,4,8,2,35,"D, desbalance, suma, posición",0.1287,0.0112,0.1539,1,4,8,2,35,True,0.0001
+N=25,25,5,Gecode,óptimo,5,11,18,4,79,"D, desbalance, suma, posición",0.1118,0.0004,0.1377,5,11,18,4,79,True,0.0011
+N=25,25,5,Chuffed,óptimo,5,11,18,4,79,"D, desbalance, suma, posición",0.1035,0.001,0.1145,5,11,18,4,79,True,0.0011
+N=25,25,5,CP-SAT,óptimo,5,11,18,4,79,"D, desbalance, suma, posición",0.1135,0.013,0.1388,5,11,18,4,79,True,0.0011
+N=50,50,5,Gecode,óptimo,10,22,37,10,159,"D, desbalance, suma",0.1221,0.0005,0.152,10,22,37,10,159,True,0.0032
+N=50,50,5,Chuffed,óptimo,10,22,37,10,159,"D, desbalance, suma",0.1261,0.004,0.1412,10,22,37,10,159,True,0.0032
+N=50,50,5,CP-SAT,óptimo,10,22,37,10,159,"D, desbalance, suma",0.1083,0.0199,0.1388,10,22,37,10,159,True,0.0032
+N=100,100,5,Gecode,óptimo,21,45,74,19,317,"D, desbalance, suma",0.1088,0.0006,0.1305,21,45,74,19,317,True,0.0108
+N=100,100,5,Chuffed,óptimo,21,45,74,19,317,"D, desbalance, suma",0.1105,0.01,0.1367,21,45,74,19,317,True,0.0108
+N=100,100,5,CP-SAT,óptimo,21,45,74,19,317,"D, desbalance, suma",0.1103,0.0345,0.1533,21,45,74,19,317,True,0.0108
+N=250,250,5,Gecode,óptimo,53,112,185,50,787,"D, desbalance, suma",0.1043,0.0012,0.1255,53,112,185,50,787,True,0.0761
+N=250,250,5,Chuffed,óptimo,53,112,185,50,787,"D, desbalance, suma",0.1143,0.047,0.1758,53,112,185,50,787,True,0.0761
+N=250,250,5,CP-SAT,óptimo,53,112,185,50,787,"D, desbalance, suma",0.1086,0.0416,0.1608,53,112,185,50,787,True,0.0761
+N=500,500,5,Gecode,óptimo,57,175,370,100,1675,"D, desbalance",0.1085,0.0021,0.1332,107,225,370,100,1575,False,0.2888
+N=500,500,5,Chuffed,óptimo,57,175,370,100,1675,"D, desbalance",0.11,0.109,0.2483,107,225,370,100,1575,False,0.2888
+N=500,500,5,CP-SAT,óptimo,57,175,370,100,1675,"D, desbalance",0.1148,0.0896,0.2151,107,225,370,100,1575,False,0.2888
+N=1000,1000,5,Gecode,óptimo,115,350,739,199,3349,"D, desbalance",0.1274,0.0048,0.1647,214,449,739,199,3151,False,1.2765
+N=1000,1000,5,Chuffed,óptimo,115,350,739,199,3349,"D, desbalance",0.106,0.378,0.5273,214,449,739,199,3151,False,1.2765
+N=1000,1000,5,CP-SAT,óptimo,115,350,739,199,3349,"D, desbalance",0.1213,0.1028,0.2372,214,449,739,199,3151,False,1.2765
+N=2000,2000,5,Gecode,óptimo,231,701,1477,399,6692,"D, desbalance",0.1174,0.0109,0.1519,430,900,1477,399,6294,False,4.9108
+N=2000,2000,5,Chuffed,óptimo,231,701,1477,399,6692,"D, desbalance",0.1201,1.882,2.0518,430,900,1477,399,6294,False,4.9108
+N=2000,2000,5,CP-SAT,óptimo,231,701,1477,399,6692,"D, desbalance",0.0968,0.2796,0.3839,430,900,1477,399,6294,False,4.9108
