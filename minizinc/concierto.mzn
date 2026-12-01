@@ -32,23 +32,35 @@ var 0..2*N: dmin = min(d);
 var 0..2*N: desbalance = dmax - dmin;
 var 0..2*N*M: suma = sum(d);
 
-% Objetivo lexicográfico codificado con pesos.
-% Cada nivel pesa más que el máximo del nivel inferior.
-int: P_POS  = (N + 1) * (N + 1);     % x*(N+1)+y < P_POS
-int: P_SUMA = P_POS;                 % suma <= 2*N*M
-int: P_DESB = P_SUMA * (2 * N * M + 1);
-int: P_MAX  = P_DESB * (2 * N + 1);
+% Objetivo lexicográfico (D, Δ, S, posición) codificado con pesos.
+% Gecode y Chuffed usan enteros de 32 bits, así que la combinación debe ser
+% menor que LIMITE. Los niveles se incluyen por prioridad mientras quepan:
+%   D y Δ siempre; luego S; luego la posición (x, y).
+% Lo que no cabe se omite del objetivo. Entonces la búsqueda toma, entre los
+% óptimos, el de menor x y luego menor y (ver int_search más abajo).
+int: LIMITE = 2147000000;
+int: R = 2 * N + 1;                          % rango de D y de Δ
+int: RS = 2 * N * M + 1;                     % rango de la suma
+int: RP = (N + 1) * (N + 1);                 % rango de la posición
+bool: con_suma = R * R <= LIMITE div RS;
+bool: con_pos  = con_suma /\ R * R * RS <= LIMITE div RP;
+int: KS = if con_suma then RS else 1 endif;
+int: KP = if con_pos then RP else 1 endif;
 
-var int: objetivo = dmax * P_MAX + desbalance * P_DESB
-                    + suma * P_SUMA + (x * (N + 1) + y);
+var int: objetivo =
+  ((dmax * R + desbalance) * KS + (if con_suma then suma else 0 endif)) * KP
+  + (if con_pos then x * (N + 1) + y else 0 endif);
 
-solve minimize objetivo;
+solve :: int_search([x, y], input_order, indomain_min)
+      minimize objetivo;
 
 output [
   "Ubicación: (\(x), \(y))\n",
   "Distancia máxima: \(dmax)\n",
   "Desbalance (max-min): \(desbalance)\n",
   "Suma de distancias: \(suma)\n",
+  "Niveles del objetivo: D, desbalance" ++ (if con_suma then ", suma" else "" endif)
+    ++ (if con_pos then ", posición" else "" endif) ++ "\n",
   "Distancias:\n"
 ] ++ [
   "  " ++ nombre[i] ++ ": \(d[i])\n" | i in CIUDADES

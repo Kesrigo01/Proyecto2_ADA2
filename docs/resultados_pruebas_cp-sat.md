@@ -34,13 +34,13 @@ Resultado: 24 de 24 casos coinciden con lo esperado.
 | [15-una-ciudad-en-esquina.txt](../tests/casos/15-una-ciudad-en-esquina.txt) | 4 | 1 | óptimo | (0, 1), D=1, Δ=0, S=1 | 0.00 | 0.08 | ✓ |
 | [16-una-ciudad-n1.txt](../tests/casos/16-una-ciudad-n1.txt) | 1 | 1 | óptimo | (0, 1), D=1, Δ=0, S=1 | 0.00 | 0.08 | ✓ |
 | [18-cuadricula-llena-n1.txt](../tests/casos/18-cuadricula-llena-n1.txt) | 1 | 4 | infactible | infactible | 0.00 | 0.08 | ✓ |
-| [19-cuadricula-casi-llena-n1.txt](../tests/casos/19-cuadricula-casi-llena-n1.txt) | 1 | 3 | óptimo | (1, 1), D=2, Δ=1, S=4 | 0.00 | 0.08 | ✓ |
+| [19-cuadricula-casi-llena-n1.txt](../tests/casos/19-cuadricula-casi-llena-n1.txt) | 1 | 3 | óptimo | (1, 1), D=2, Δ=1, S=4 | 0.00 | 0.07 | ✓ |
 | [20-escala-n10-m5-dispersas.txt](../tests/casos/20-escala-n10-m5-dispersas.txt) | 10 | 5 | óptimo | (4, 3), D=6, Δ=4, S=22 | 0.01 | 0.08 | ✓ |
-| [21-escala-n100-m5-dispersas.txt](../tests/casos/21-escala-n100-m5-dispersas.txt) | 100 | 5 | óptimo | (37, 31), D=52, Δ=31, S=193 | 0.02 | 0.09 | ✓ |
-| [22-escala-n1000-m5-dispersas.txt](../tests/casos/22-escala-n1000-m5-dispersas.txt) | 1000 | 5 | óptimo | (377, 312), D=514, Δ=301, S=1917 | 0.47 | 0.55 | ✓ |
-| [23-escala-n100-m20-dispersas.txt](../tests/casos/23-escala-n100-m20-dispersas.txt) | 100 | 20 | óptimo | (53, 32), D=73, Δ=68, S=956 | 0.18 | 0.26 | ✓ |
-| [24-escala-n100-m100-dispersas.txt](../tests/casos/24-escala-n100-m100-dispersas.txt) | 100 | 100 | óptimo | (53, 53), D=94, Δ=84, S=5316 | 1.21 | 1.29 | ✓ |
-| [25-escala-n100-m500-dispersas.txt](../tests/casos/25-escala-n100-m500-dispersas.txt) | 100 | 500 | óptimo | (50, 50), D=94, Δ=91, S=25993 | 15.28 | 15.39 | ✓ |
+| [21-escala-n100-m5-dispersas.txt](../tests/casos/21-escala-n100-m5-dispersas.txt) | 100 | 5 | óptimo | (37, 31), D=52, Δ=31, S=193 | 0.02 | 0.10 | ✓ |
+| [22-escala-n1000-m5-dispersas.txt](../tests/casos/22-escala-n1000-m5-dispersas.txt) | 1000 | 5 | óptimo | (377, 312), D=514, Δ=301, S=1917 | 0.16 | 0.23 | ✓ |
+| [23-escala-n100-m20-dispersas.txt](../tests/casos/23-escala-n100-m20-dispersas.txt) | 100 | 20 | óptimo | (53, 32), D=73, Δ=68, S=956 | 0.15 | 0.23 | ✓ |
+| [24-escala-n100-m100-dispersas.txt](../tests/casos/24-escala-n100-m100-dispersas.txt) | 100 | 100 | óptimo | (53, 53), D=94, Δ=84, S=5316 | 1.07 | 1.15 | ✓ |
+| [25-escala-n100-m500-dispersas.txt](../tests/casos/25-escala-n100-m500-dispersas.txt) | 100 | 500 | óptimo | (50, 50), D=94, Δ=91, S=25993 | 4.04 | 4.14 | ✓ |
 
 ## Distancias a cada ciudad (casos con M ≤ 6)
 
