@@ -1,0 +1,4 @@
+6
+2
+Cali 1 3
+Palmira 5 3

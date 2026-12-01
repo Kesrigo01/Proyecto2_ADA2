@@ -1,0 +1,8 @@
+15
+6
+Cali 0 4
+Palmira 2 12
+Buga 5 1
+Tuluá 9 8
+La Unión 12 3
+San Pedro 14 14

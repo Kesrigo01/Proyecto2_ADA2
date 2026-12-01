@@ -1,0 +1,6 @@
+5
+4
+Cali 0 0
+Palmira 0 5
+Buga 5 0
+Tuluá 5 5

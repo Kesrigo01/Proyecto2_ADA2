@@ -1,0 +1,8 @@
+20
+6
+Cali 1 1
+Palmira 1 2
+Buga 2 1
+Tuluá 18 18
+La Unión 18 19
+San Pedro 19 18

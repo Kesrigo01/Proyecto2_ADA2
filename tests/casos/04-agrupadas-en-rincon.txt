@@ -1,0 +1,5 @@
+6
+3
+Cali 0 0
+Palmira 0 1
+Buga 1 0
