@@ -1,0 +1,80 @@
+\section{Modelo del problema}\label{sec:modelo}
+
+\subsection{Conjuntos, parámetros y variables}
+Sea $N\in\mathbb{Z}_{\ge 1}$ el lado del Valle y $G=\{0,\ldots,N\}^2$ su cuadrícula, bordes incluidos. La instancia tiene $M\ge 1$ ciudades indexadas por $I=\{1,\ldots,M\}$. La ciudad $i$ tiene un nombre y una posición fija $(x_i,y_i)\in G$.
+
+Las variables de decisión son las coordenadas enteras del concierto, $x,y\in\{0,\ldots,N\}$. La restricción de no caer sobre una ciudad es
+\begin{equation}
+(x,y)\neq(x_i,y_i)\qquad\forall i\in I,
+\label{eq:exclusion}
+\end{equation}
+y define el conjunto factible $F=G\setminus\{(x_i,y_i): i\in I\}$. Si las $(N+1)^2$ intersecciones están ocupadas, $F$ es vacío y el problema es infactible.
+
+\subsection{Distancias}
+La distancia de la ciudad $i$ al concierto es $d_i=|x-x_i|+|y-y_i|$. Para un punto $p=(x,y)$ se definen
+\begin{align}
+\Dmax(p)&=\max_{i\in I} d_i, &
+L(p)&=\min_{i\in I} d_i,\\
+\Dif(p)&=\Dmax(p)-L(p), &
+S(p)&=\sum_{i\in I} d_i.
+\end{align}
+$\Dmax$ es el trayecto de la ciudad más alejada, $\Dif$ es la brecha entre la ciudad más alejada y la más cercana, y $S$ es el total de kilómetros. La restricción~\eqref{eq:exclusion} equivale a $d_i\ge 1$ para todo $i$.
+
+\subsection{Qué significa «favorecer»}\label{sec:criterios}
+Se compararon cuatro criterios para decidir cuándo una ubicación trata mejor a unas ciudades que a otras.
+\begin{enumerate}
+\item \textbf{Minimax}, $\min_{p\in F}\Dmax(p)$. Minimiza el trayecto de la ciudad más alejada y da el menor radio de cobertura posible. No controla la brecha entre ciudades.
+\item \textbf{Diferencia máx.--mín.}, $\min_{p\in F}\Dif(p)$. Iguala los trayectos, pero puede igualarlos alejando a todos. En el ejemplo de la tabla~\ref{tab:ejemplo10} con $N=10$, un punto como $(10,5)$ tiene la misma brecha que $(1,7)$ pero exige hasta 13 km, frente a 4 km.
+\item \textbf{Suma con cota de desbalance}, $\min S(p)$ sujeto a $\Dif(p)\le B$. Es explícito en la tolerancia, pero necesita un parámetro $B$ y puede ser infactible aunque haya puntos libres.
+\item \textbf{Lexicográfico minimax y luego suma}, $\min^{\mathrm{lex}}(\Dmax,S)$. Protege el peor trayecto y reduce el total, aunque puede preferir una brecha mayor.
+\end{enumerate}
+
+\begin{table}[t]
+\caption{Entrada de ejemplo con $N=10$ (Cuadro 1 del enunciado).}\label{tab:ejemplo10}
+\centering
+\begin{tabular}{lcc}
+\toprule
+Ciudad & $X$ & $Y$\\
+\midrule
+La Unión & 1 & 9\\
+Cali & 3 & 9\\
+Tuluá & 2 & 7\\
+San Pedro & 1 & 4\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Criterio adoptado.} Se minimiza lexicográficamente
+\begin{equation}
+(\Dmax,\ \Dif,\ S,\ x,\ y).
+\label{eq:criterio}
+\end{equation}
+El máximo $\Dmax$ va primero porque da una garantía simple de explicar: ninguna ciudad queda más lejos de lo necesario. La brecha $\Dif$ desempata entre ubicaciones con el mismo radio y elimina el favoritismo que minimax permite. La suma $S$ reduce los kilómetros totales entre las que empatan, y el orden de $(x,y)$ hace el resultado reproducible. La regla no necesita una cota externa y tiene solución siempre que $F\neq\varnothing$.
+
+Con la entrada del enunciado para $N=12$, los puntos $(5,1)$ y $(6,2)$ alcanzan el mismo máximo de 7 km. El primero tiene brecha 2 y suma 30, y el segundo tiene brecha 3 y suma 28. El criterio~\eqref{eq:criterio} elige $(5,1)$ porque da más peso a la brecha que a la suma. Es la parte más discutible de la definición: pagar 2 km más de recorrido total para reducir en 1 km la diferencia entre ciudades. Se adoptó porque el enunciado pide evitar el favoritismo antes que minimizar el total.
+
+\subsection{Por qué la mediana suele caer sobre una ciudad}
+La suma $S$ se separa por ejes, $S=\sum_i|x-x_i|+\sum_i|y-y_i|$, y cada término se minimiza en la mediana de su eje. Con $M$ impar, cada mediana es la coordenada de alguna ciudad. Cuando ambas medianas corresponden a la misma ciudad, el mínimo de $S$ queda sobre ella, y la restricción~\eqref{eq:exclusion} lo prohíbe. Con $M$ par, cualquier entero entre las dos medianas centrales minimiza el término de su eje, y el rectángulo resultante puede contener ciudades.
+
+Un ejemplo con $N=2$ son tres ciudades en $(0,0)$, $(1,0)$ y $(2,0)$. La mediana $(1,0)$ es una ciudad. Al excluirla, la suma mínima entre los puntos libres es 5, en $(1,1)$ con distancias $(2,1,2)$. El modelo no necesita tratar este caso aparte, porque la exclusión entra como restricción y el criterio elige el mejor punto libre.
+
+\subsection{Casos particulares}
+La tabla~\ref{tab:casos} resume casos límite con el criterio~\eqref{eq:criterio} y la razón de cada resultado. Los valores se obtuvieron por enumeración de la cuadrícula, independiente de MiniZinc, y coinciden con la ejecución del modelo.
+
+\begin{table}[t]
+\caption{Casos particulares. $(\Dmax,\Dif,S)$ en km.}\label{tab:casos}
+\centering
+\small
+\begin{tabular}{p{2.15cm}p{1.35cm}p{3.65cm}}
+\toprule
+Caso & Resultado & Razón\\
+\midrule
+Una ciudad interior, $N=4$ & $(1,2)$, $(1,0,1)$ & La mediana es la ciudad, que está excluida. Los cuatro vecinos empatan y el menor $x$ decide.\\
+Cuadrícula llena, $N=1$, $M=4$ & Infactible & $F=\varnothing$.\\
+Esquinas opuestas, $N=4$ & $(0,4)$, $(4,0,8)$ & $S=8$ en toda la cuadrícula. Los cinco puntos de $x+y=4$ igualan las distancias y el menor $x$ decide.\\
+Dos ciudades adyacentes & $(0,1)$, $(2,1,3)$ & Ninguna casilla libre queda a 1 km de ambas, y sus distancias tienen distinta paridad, así que $\Dif\ge1$.\\
+Colineales con mediana ocupada, $N=6$ & $(2,3)$, $(3,2,5)$ & La mediana $(3,3)$ es una ciudad. Con $\Dmax=3$ quedan sus cuatro vecinos, y $S$ separa los horizontales de los verticales.\\
+Dos colineales, mediana libre, $N=6$ & $(3,3)$, $(2,0,4)$ & Con $M$ par hay un intervalo de medianas, y minimax elige su centro.\\
+\bottomrule
+\end{tabular}
+\end{table}
