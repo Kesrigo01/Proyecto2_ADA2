@@ -1,0 +1,57 @@
+\section{Implementación}\label{sec:implementacion}
+
+\subsection{Arquitectura}
+La aplicación se divide en tres módulos con una sola dirección de dependencia (fig.~\ref{fig:arq}). El \emph{parser} convierte el texto del usuario en una instancia validada. El \emph{generador} convierte la instancia en un programa MiniZinc. La \emph{interfaz} coordina ambos y muestra el resultado. El modelo MiniZinc es un archivo aparte que el generador copia al final de los datos. La aplicación no incluye ningún solucionador: la ubicación la calcula MiniZinc cuando el usuario ejecuta el código generado, como exige el enunciado.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  caja/.style={draw, rounded corners=2pt, minimum width=1.9cm, minimum height=0.8cm, align=center, font=\footnotesize},
+  flecha/.style={-{Stealth[length=2mm]}, thick}]
+\node[caja] (txt) {Texto de\\entrada};
+\node[caja, right=0.45cm of txt] (par) {Parser y\\validación};
+\node[caja, right=0.45cm of par] (gen) {Generador\\MiniZinc};
+\node[caja, right=0.45cm of gen] (out) {Código\\MiniZinc};
+\node[caja, below=0.6cm of par] (gui) {Interfaz\\gráfica};
+\node[caja, below=0.6cm of gen] (mod) {Modelo\\(\texttt{.mzn})};
+\draw[flecha] (txt)--(par);
+\draw[flecha] (par)--(gen);
+\draw[flecha] (gen)--(out);
+\draw[flecha] (mod)--(gen);
+\draw[flecha] (gui)--(par);
+\draw[flecha] (gui) -- ++(0,-0.9) -| (out);
+\end{tikzpicture}
+\caption{Módulos de la aplicación. El usuario ejecuta el código generado en MiniZinc, fuera de la aplicación.}\label{fig:arq}
+\end{figure}
+
+\subsection{Lectura y validación de la entrada}
+La entrada tiene $N$ en la primera línea, $M$ en la segunda y luego $M$ líneas con nombre, $X$ y $Y$ separados por espacios. Los dos últimos campos de cada línea son las coordenadas y el resto es el nombre, así que se aceptan nombres compuestos como «La Unión». El parser no se detiene en el primer error: recoge todos y los informa con su número de línea. Valida lo siguiente.
+\begin{itemize}
+\item $N$ y $M$ son enteros mayores o iguales a 1.
+\item La cantidad de líneas de ciudades es $M$.
+\item Cada línea tiene nombre y dos coordenadas enteras.
+\item Las coordenadas están en $[0,N]$.
+\item No hay nombres repetidos, sin distinguir mayúsculas.
+\item No hay dos ciudades en la misma posición.
+\end{itemize}
+Rechazar posiciones repetidas evita el caso en que una ciudad pesa doble en la suma sin que el usuario lo vea. Exigir $N\ge1$ descarta el caso trivial $N=0$, que siempre es infactible.
+
+\subsection{Modelo MiniZinc}
+El modelo declara $N$, $M$ y los arreglos de nombres y coordenadas como parámetros. Valida que las coordenadas estén en $[0,N]$. Las variables de decisión son $x$ y $y$ con dominio $[0,N]$ y un arreglo $d$ de distancias con dominio $[0,2N]$. Las restricciones son la exclusión~\eqref{eq:exclusion}, escrita como una disyunción $x\ne x_i\lor y\ne y_i$ por ciudad, y la definición de cada $d_i$ con valor absoluto. Los valores $\Dmax$, $L$, $\Dif$ y $S$ se obtienen con las funciones de agregación del lenguaje. Si la cuadrícula está llena, el solucionador responde que el problema es insatisfacible.
+
+\textbf{Objetivo.} MiniZinc minimiza una sola expresión entera, de modo que el criterio lexicográfico~\eqref{eq:criterio} se codifica con pesos. Sean $R=2N+1$ el rango de $\Dmax$ y de $\Dif$, $K_S=2NM+1$ el rango de $S$ y $K_P=(N+1)^2$ el número de posiciones. La expresión es
+\begin{equation}
+Z=\Big(\big(\Dmax R+\Dif\big)K_S+S\Big)K_P+\big(x(N+1)+y\big).
+\label{eq:objetivo}
+\end{equation}
+Cada nivel se multiplica por el rango completo de los niveles inferiores, de modo que mejorar un nivel siempre compensa cualquier empeoramiento de los inferiores. Entonces minimizar $Z$ equivale a minimizar la tupla~\eqref{eq:criterio} en orden lexicográfico.
+
+\textbf{Límite de 32 bits.} Gecode y Chuffed representan los enteros con 32 bits, y~\eqref{eq:objetivo} los supera cuando $N$ y $M$ crecen. Por ejemplo, con $N=100$ y $M=5$ el valor máximo de $Z$ es del orden de $4\times10^{11}$. El modelo incluye los niveles por prioridad mientras la expresión quepa en 32 bits: primero $\Dmax$ y $\Dif$, luego $S$, luego la posición. Los niveles que no caben se omiten, y una estrategia de búsqueda que prueba valores crecientes de $x$ y luego de $y$ elige un punto con $x$ y $y$ pequeños entre los óptimos. Con ello el código generado compila en Gecode, que es el solucionador por defecto del IDE, y en los demás. El costo es que, en entradas grandes, el modelo no garantiza el mínimo de $S$ ni el desempate por posición. La salida del modelo indica qué niveles se incluyeron.
+
+\textbf{Salida.} El modelo imprime la ubicación, $\Dmax$, $\Dif$, $S$, los niveles incluidos y la distancia a cada ciudad.
+
+\subsection{Generación del código}
+El generador produce un único texto con la sección de datos seguida del modelo. Los datos son $N$, $M$ y los tres arreglos de nombres y coordenadas, con las comillas y las barras invertidas de los nombres escapadas para que el texto sea válido en MiniZinc. El resultado se pega en el IDE y se ejecuta sin cambios.
+
+\subsection{Interfaz gráfica}
+La interfaz tiene un área de texto para la entrada, con opciones de abrir un archivo y de cargar un ejemplo, y una tabla con $N$ y las columnas ciudad, $X$ y $Y$ de la entrada interpretada. No dibuja plano cartesiano, que el enunciado no requiere. El botón «Solucionar problema» valida la entrada y llena un campo de texto con el código generado, con un botón para copiarlo. Si la entrada es inválida, la interfaz muestra la lista de errores del parser y no genera código.
