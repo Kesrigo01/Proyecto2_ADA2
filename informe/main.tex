@@ -1,45 +1,65 @@
-\documentclass[conference]{IEEEtran}
-\usepackage[utf8]{inputenc}
-\usepackage[spanish,es-tabla]{babel}
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+\usepackage[spanish,es-nodecimaldot,es-noshorthands,es-tabla]{babel}
+\usepackage[margin=2cm,columnsep=0.8cm]{geometry}
 \usepackage{amsmath,amssymb}
-\usepackage{booktabs}
 \usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning}
 \usepackage{pgfplots}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{hyperref}
+
 \pgfplotsset{compat=1.18}
-\usepackage{cite}
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=2pt,topsep=3pt}
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black}
 
 \newcommand{\Dmax}{D}
 \newcommand{\Dif}{\Delta}
 
 \begin{document}
 
-\title{¿Dónde pongo mi concierto? Ubicación equitativa en una cuadrícula con distancia Manhattan mediante MiniZinc}
-
-\author{\IEEEauthorblockN{Kevin Steven Rico Gonzalez\IEEEauthorrefmark{1},
-Pablo Nicolas Marin Gonzalez\IEEEauthorrefmark{1}}
-\IEEEauthorblockA{\IEEEauthorrefmark{1}Análisis y Diseño de Algoritmos, 2026-2\\
-Universidad del Valle, Cali, Colombia}}
-
-\maketitle
+\twocolumn[
+\begin{center}
+  {\includegraphics[height=2.4cm]{logo-univalle.png}}\par\vspace{0.4cm}
+  {\LARGE Segundo proyecto -- ADA II}\par\vspace{0.15cm}
+  {\Large ¿Dónde pongo mi concierto?}\par\vspace{0.1cm}
+  {\large Ubicación equitativa en una cuadrícula con distancia Manhattan mediante MiniZinc}\par\vspace{0.4cm}
+  {\large Pablo Nicolás Marín González \,(2459440) \qquad Kevin Steven Rico González \,(2411024)}\par\vspace{0.15cm}
+  Análisis y Diseño de Algoritmos II \quad·\quad Universidad del Valle \quad·\quad 2026-2\par
+  \vspace{0.6cm}
+\end{center}
+]
 
 \begin{abstract}
 Se plantea la ubicación de un concierto en un cuadrado de $N\times N$ km del Valle del Cauca, de modo que el punto elegido no coincida con ninguna ciudad y no favorezca a unas ciudades sobre otras, con la distancia Manhattan como medida. Se formaliza el problema como un problema de optimización entera sobre las coordenadas del concierto, se comparan cuatro criterios de equidad y se adopta uno que minimiza, en orden de prioridad, la distancia máxima, la diferencia entre la mayor y la menor distancia, y la suma de distancias. Se implementa una aplicación que valida la entrada y genera el código MiniZinc del modelo, sin resolver el problema. Se prueba el código generado con tres solucionadores sobre 24 casos fijos y series que varían $N$, $M$ y la distribución de las ciudades. Los tres obtienen la ubicación de una enumeración independiente, y el tiempo depende más de $M$ que de $N$. En entradas grandes, el límite de enteros de 32 bits obliga a omitir la suma del objetivo, y la ubicación deja de ser exacta en parte de los casos. La brecha entre ciudades depende de la geometría de la entrada, y el criterio solo la reduce cuando ninguna ciudad queda cerca del centro minimax.
-\end{abstract}
 
-\begin{IEEEkeywords}
-optimización combinatoria, programación con restricciones, MiniZinc, distancia Manhattan, equidad
-\end{IEEEkeywords}
+\medskip
+\noindent\textbf{Palabras clave:} optimización combinatoria, programación con restricciones, MiniZinc, distancia Manhattan, equidad.
+\end{abstract}
 
 \input{secciones/introduccion}
 \input{secciones/modelo}
 \input{secciones/implementacion}
 \input{secciones/pruebas}
 \input{secciones/analisis}
+\input{secciones/proceso}
 \input{secciones/conclusiones}
 
-\bibliographystyle{IEEEtran}
-\bibliography{referencias}
+\begin{thebibliography}{9}
+\small
+\bibitem{nethercote2007} N.~Nethercote, P.~J. Stuckey, R.~Becket, S.~Brand, G.~J. Duck y G.~Tack.
+MiniZinc: Towards a standard CP modelling language. En \emph{Principles and Practice of
+Constraint Programming (CP 2007)}, LNCS 4741, pp.~529--543, 2007.
+\bibitem{minizinc} MiniZinc Team. \emph{The MiniZinc Handbook}.
+\url{https://docs.minizinc.dev}, consultado en diciembre de 2026.
+\bibitem{rossi2006} F.~Rossi, P.~van Beek y T.~Walsh. \emph{Handbook of Constraint
+Programming}. Elsevier, 2006.
+\end{thebibliography}
 
 \end{document}
