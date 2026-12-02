@@ -1,0 +1,15 @@
+\section{Análisis del proceso}\label{sec:proceso}
+
+\paragraph{Cómo se llegó al modelo.} El primer paso fue precisar qué significa «no favorecer». En lugar de elegir una definición de entrada, se escribieron los cuatro criterios de la sección~\ref{sec:criterios} y se evaluaron a mano sobre los ejemplos del enunciado y sobre casos pequeños construidos para separarlos. Así se vio que la diferencia máx.--mín. sola puede alejar a todas las ciudades, que la cota $B$ depende de un parámetro arbitrario y que minimax seguido de suma acepta brechas evitables. El criterio lexicográfico~\eqref{eq:criterio} surgió de combinar lo que cada uno protegía. Después se planteó como un problema de satisfacción de restricciones~\cite{rossi2006}: dos variables enteras, una exclusión por ciudad y un objetivo. La formulación es pequeña a propósito, porque la dificultad está en el objetivo y no en las restricciones.
+
+\paragraph{Dificultades encontradas.}
+\begin{itemize}
+  \item \textbf{Un solo objetivo para cinco niveles.} MiniZinc minimiza una expresión entera. La anotación de jerarquía de objetivos del lenguaje es experimental y los solucionadores probados la ignoraban, así que se codificó el orden con pesos~\eqref{eq:objetivo}.
+  \item \textbf{Desbordamiento de 32 bits.} Con los pesos completos, Gecode rechazaba el modelo desde $N\approx35$ con $M=5$, Chuffed devolvía respuestas incorrectas sin aviso y HiGHS perdía precisión porque el objetivo superaba $2^{53}$. Se resolvió incluyendo los niveles por prioridad mientras caben e informando en la salida cuáles se usaron.
+  \item \textbf{Saber si el resultado es correcto.} Comparar solucionadores entre sí no detectó el error de Chuffed. Por eso se escribió una enumeración en Python, independiente del modelo, que sirve de referencia en todas las pruebas.
+  \item \textbf{La mediana sobre una ciudad.} El mínimo de la suma cae a menudo sobre una ciudad (sección~\ref{sec:modelo}). Se trató con la restricción de exclusión, sin casos especiales en el código.
+  \item \textbf{Nombres compuestos.} Ciudades como «La Unión» contienen espacios. Se tomaron los dos últimos campos de cada línea como coordenadas y el resto como nombre.
+  \item \textbf{Probar la interfaz.} Los eventos de teclado sintéticos no tienen efecto sobre una ventana oculta, de modo que las pruebas de la interfaz muestran la ventana y le dan el foco antes de simularlos.
+\end{itemize}
+
+\paragraph{Decisiones de diseño.} Python con solo la biblioteca estándar y Tkinter, para que la aplicación corra en cualquier equipo sin instalar dependencias. El modelo en un archivo \texttt{.mzn} aparte, de modo que se puede leer y probar en el IDE de MiniZinc sin pasar por Python. La interfaz recibe el parser y el generador como parámetros, lo que permite probarla con versiones simuladas. Las instancias de los experimentos se generan con semilla fija y los programas que producen las tablas están en el repositorio, para que los resultados sean reproducibles. El trabajo se repartió en issues y cada uno se integró en su propia rama mediante una solicitud de fusión.

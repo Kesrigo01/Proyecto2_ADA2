@@ -6,12 +6,12 @@ La aplicación se divide en tres módulos con una sola dirección de dependencia
 \begin{figure}[t]
 \centering
 \begin{tikzpicture}[
-  caja/.style={draw, rounded corners=2pt, minimum width=1.9cm, minimum height=0.8cm, align=center, font=\footnotesize},
+  caja/.style={draw, rounded corners=2pt, minimum width=1.75cm, minimum height=0.8cm, align=center, font=\footnotesize},
   flecha/.style={-{Stealth[length=2mm]}, thick}]
 \node[caja] (txt) {Texto de\\entrada};
-\node[caja, right=0.45cm of txt] (par) {Parser y\\validación};
-\node[caja, right=0.45cm of par] (gen) {Generador\\MiniZinc};
-\node[caja, right=0.45cm of gen] (out) {Código\\MiniZinc};
+\node[caja, right=0.35cm of txt] (par) {Parser y\\validación};
+\node[caja, right=0.35cm of par] (gen) {Generador\\MiniZinc};
+\node[caja, right=0.35cm of gen] (out) {Código\\MiniZinc};
 \node[caja, below=0.6cm of par] (gui) {Interfaz\\gráfica};
 \node[caja, below=0.6cm of gen] (mod) {Modelo\\(\texttt{.mzn})};
 \draw[flecha] (txt)--(par);
@@ -55,3 +55,5 @@ El generador produce un único texto con la sección de datos seguida del modelo
 
 \subsection{Interfaz gráfica}
 La interfaz tiene un área de texto para la entrada, con opciones de abrir un archivo y de cargar un ejemplo, y una tabla con $N$ y las columnas ciudad, $X$ y $Y$ de la entrada interpretada. No dibuja plano cartesiano, que el enunciado no requiere. El botón «Solucionar problema» valida la entrada y llena un campo de texto con el código generado, con un botón para copiarlo. Si la entrada es inválida, la interfaz muestra la lista de errores del parser y no genera código.
+
+\paragraph{Uso.} La aplicación se inicia con \texttt{python3 -m app} desde la raíz del repositorio y solo requiere Python~3 con Tkinter. Las pruebas automáticas se ejecutan con \texttt{python3 -m unittest}, y \texttt{docs/analisis/experimentos.py} produce los datos de las secciones~\ref{sec:pruebas} y~\ref{sec:analisis}.
